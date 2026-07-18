@@ -1,0 +1,459 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - 搜索{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Search Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="mb-3">
+                        <i class="bi bi-search"></i> 搜索音乐
+                    </h3>
+
+                    <!-- Search Form -->
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-primary">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text"
+                                       id="searchInput"
+                                       class="form-control"
+                                       placeholder="输入歌手或歌曲名称..."
+                                       autocomplete="off">
+                                <button class="btn btn-primary" type="button" onclick="searchArtist()">
+                                    搜索
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select form-select-lg" id="searchType">
+                                <option value="artist">搜索歌手</option>
+                                <option value="song">搜索歌曲</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 mt-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="mb-3">热门歌手</h5>
+                    <div class="row" id="popularArtists">
+                        <!-- Popular artists will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loadingSection" class="row mb-4 d-none">
+        <div class="col-12">
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-3">搜索中...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Results -->
+    <div id="resultsSection" class="row mb-4 d-none">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-ul"></i> 搜索结果
+                        <span class="badge bg-primary ms-2" id="resultCount">0</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="searchResults">
+                        <!-- Search results will be displayed here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Artist Details Section -->
+    <div id="artistSection" class="row mb-4 d-none">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-lines-fill"></i> 歌手歌曲
+                        <span class="badge bg-primary ms-2" id="songCount">0</span>
+                        <button class="btn btn-primary btn-sm float-end" onclick="downloadAllSongs()">
+                            <i class="bi bi-download"></i> 下载全部
+                        </button>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h4 id="artistName">歌手名称</h4>
+                            <p class="text-muted" id="artistInfo">歌手信息</p>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <div class="btn-group">
+                                <button class="btn btn-outline-primary" onclick="selectAllSongs()">
+                                    <i class="bi bi-check-all"></i> 全选
+                                </button>
+                                <button class="btn btn-outline-secondary" onclick="clearSelection()">
+                                    <i class="bi bi-x-circle"></i> 清除选择
+                                </button>
+                                <button class="btn btn-success" onclick="downloadSelectedSongs()">
+                                    <i class="bi bi-download"></i> 下载选中
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover table-dark">
+                            <thead>
+                                <tr>
+                                    <th width="50">
+                                        <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()">
+                                    </th>
+                                    <th>歌曲名称</th>
+                                    <th>专辑</th>
+                                    <th>时长</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="songList">
+                                <!-- Songs will be displayed here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptySection" class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-search display-1 text-muted mb-3"></i>
+                    <h5>开始搜索音乐</h5>
+                    <p class="text-muted">输入歌手或歌曲名称开始搜索</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentArtist = null;
+    let currentSongs = [];
+    let selectedSongs = [];
+
+    // Load popular artists on page load
+    $(document).ready(function() {
+        loadPopularArtists();
+
+        // Enter key search
+        $('#searchInput').keypress(function(e) {
+            if(e.which == 13) {
+                searchArtist();
+            }
+        });
+    });
+
+    function loadPopularArtists() {
+        // Load popular artists (can be enhanced with actual data)
+        const popularArtists = [
+            { name: '周杰伦', songs: '300首' },
+            { name: '林俊杰', songs: '250首' },
+            { name: '陈奕迅', songs: '280首' },
+            { name: '邓紫棋', songs: '150首' }
+        ];
+
+        let html = '';
+        popularArtists.forEach(artist => {
+            html += `
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="card artist-card clickable" onclick="searchArtist('${artist.name}')">
+                        <div class="card-body text-center">
+                            <div class="artist-avatar">
+                                <i class="bi bi-person-circle"></i>
+                            </div>
+                            <h5 class="card-title mt-2">${artist.name}</h5>
+                            <p class="card-text text-muted small">${artist.songs}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        $('#popularArtists').html(html);
+    }
+
+    function searchArtist(keyword) {
+        if (!keyword) {
+            keyword = $('#searchInput').val().trim();
+        }
+
+        if (!keyword) {
+            showToast('error', '错误', '请输入搜索关键词');
+            return;
+        }
+
+        const searchType = $('#searchType').val();
+
+        // Show loading
+        $('#loadingSection').removeClass('d-none');
+        $('#resultsSection').addClass('d-none');
+        $('#artistSection').addClass('d-none');
+        $('#emptySection').addClass('d-none');
+
+        // Perform search
+        if (searchType === 'artist') {
+            searchForArtist(keyword);
+        } else {
+            searchForSongs(keyword);
+        }
+    }
+
+    function searchForArtist(keyword) {
+        $.ajax({
+            url: '/api/search/artist',
+            method: 'GET',
+            data: { keyword: keyword },
+            success: function(response) {
+                if (response.success && response.data.length > 0) {
+                    displayArtistResults(response.data);
+                } else {
+                    showEmptyResult('未找到匹配的歌手');
+                }
+            },
+            error: function(xhr, status, error) {
+                showToast('error', '错误', '搜索失败: ' + error);
+                showEmptyResult();
+            },
+            complete: function() {
+                $('#loadingSection').addClass('d-none');
+            }
+        });
+    }
+
+    function searchForSongs(keyword) {
+        // Implement song search if needed
+        showToast('info', '提示', '歌曲搜索功能即将推出');
+        $('#loadingSection').addClass('d-none');
+    }
+
+    function displayArtistResults(artists) {
+        $('#resultsSection').removeClass('d-none');
+        $('#resultCount').text(artists.length);
+
+        let html = '';
+        artists.forEach(artist => {
+            html += `
+                <div class="col-md-3 col-sm-6 mb-3">
+                    <div class="card artist-card clickable" onclick="selectArtist('${artist.id}', '${artist.name}', ${artist.song_count})">
+                        <div class="card-body text-center">
+                            <div class="artist-avatar">
+                                <i class="bi bi-person-circle"></i>
+                            </div>
+                            <h5 class="card-title mt-2">${artist.name}</h5>
+                            <p class="card-text text-muted small">${artist.song_count} 首歌曲</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        $('#searchResults').html(`<div class="row">${html}</div>`);
+    }
+
+    function selectArtist(artistId, artistName, songCount) {
+        currentArtist = { id: artistId, name: artistName };
+        selectedSongs = [];
+
+        // Show loading
+        $('#artistSection').addClass('d-none');
+
+        // Load artist songs
+        loadArtistSongs(artistId);
+
+        // Update artist info
+        $('#artistName').text(artistName);
+        $('#artistInfo').text(`${songCount} 首歌曲`);
+    }
+
+    function loadArtistSongs(artistId) {
+        $.ajax({
+            url: `/api/search/artist/${artistId}/songs`,
+            method: 'GET',
+            success: function(response) {
+                if (response.success && response.data.length > 0) {
+                    currentSongs = response.data;
+                    displaySongs(response.data);
+                } else {
+                    showToast('warning', '警告', '未找到歌曲');
+                }
+            },
+            error: function(xhr, status, error) {
+                showToast('error', '错误', '加载歌曲失败: ' + error);
+            },
+            complete: function() {
+                $('#artistSection').removeClass('d-none');
+            }
+        });
+    }
+
+    function displaySongs(songs) {
+        $('#songCount').text(songs.length);
+
+        let html = '';
+        songs.forEach(song => {
+            html += `
+                <tr>
+                    <td>
+                        <input type="checkbox" class="song-checkbox" value="${song.id}" onchange="updateSelection('${song.id}', '${song.title}')">
+                    </td>
+                    <td>${song.title}</td>
+                    <td>${song.album || '-'}</td>
+                    <td>${song.duration || '-'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="downloadSong('${song.id}', '${song.title}')">
+                            <i class="bi bi-download"></i> 下载
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        $('#songList').html(html);
+    }
+
+    function toggleSelectAll() {
+        const checked = $('#selectAllCheckbox').is(':checked');
+        $('.song-checkbox').prop('checked', checked);
+
+        if (checked) {
+            selectedSongs = currentSongs.map(song => song.id);
+        } else {
+            selectedSongs = [];
+        }
+    }
+
+    function selectAllSongs() {
+        $('#selectAllCheckbox').prop('checked', true);
+        $('.song-checkbox').prop('checked', true);
+        selectedSongs = currentSongs.map(song => song.id);
+    }
+
+    function clearSelection() {
+        $('#selectAllCheckbox').prop('checked', false);
+        $('.song-checkbox').prop('checked', false);
+        selectedSongs = [];
+    }
+
+    function updateSelection(songId, songName) {
+        const checkbox = $(`.song-checkbox[value="${songId}"]`);
+        if (checkbox.is(':checked')) {
+            if (!selectedSongs.includes(songId)) {
+                selectedSongs.push(songId);
+            }
+        } else {
+            selectedSongs = selectedSongs.filter(id => id !== songId);
+        }
+    }
+
+    function downloadSong(songId, songName) {
+        if (!currentArtist) {
+            showToast('error', '错误', '请先选择歌手');
+            return;
+        }
+
+        $.ajax({
+            url: '/api/download/song',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                song_id: songId,
+                song_name: songName,
+                artist_name: currentArtist.name
+            }),
+            success: function(response) {
+                if (response.success) {
+                    showToast('success', '成功', '已添加到下载队列');
+                } else {
+                    showToast('error', '错误', response.error);
+                }
+            },
+            error: function(xhr, status, error) {
+                showToast('error', '错误', '添加下载任务失败: ' + error);
+            }
+        });
+    }
+
+    function downloadSelectedSongs() {
+        if (!currentArtist) {
+            showToast('error', '错误', '请先选择歌手');
+            return;
+        }
+
+        if (selectedSongs.length === 0) {
+            showToast('warning', '警告', '请至少选择一首歌曲');
+            return;
+        }
+
+        $.ajax({
+            url: '/api/download/artist',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                artist_id: currentArtist.id,
+                artist_name: currentArtist.name,
+                song_ids: selectedSongs
+            }),
+            success: function(response) {
+                if (response.success) {
+                    showToast('success', '成功', `已添加 ${selectedSongs.length} 首歌曲到下载队列`);
+                    clearSelection();
+                } else {
+                    showToast('error', '错误', response.error);
+                }
+            },
+            error: function(xhr, status, error) {
+                showToast('error', '错误', '添加下载任务失败: ' + error);
+            }
+        });
+    }
+
+    function downloadAllSongs() {
+        if (!currentArtist) {
+            showToast('error', '错误', '请先选择歌手');
+            return;
+        }
+
+        selectAllSongs();
+        downloadSelectedSongs();
+    }
+
+    function showEmptyResult(message) {
+        $('#emptySection').removeClass('d-none');
+        $('#emptySection .card-body').html(`
+            <i class="bi bi-emoji-frown display-1 text-muted mb-3"></i>
+            <h5>${message || '未找到结果'}</h5>
+            <p class="text-muted">请尝试其他关键词</p>
+        `);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - 首页{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient">
+                <div class="card-body text-center">
+                    <h1 class="display-4 mb-3">
+                        <i class="bi bi-music-note-beamed"></i>
+                        欢迎使用 {{ app_name }}
+                    </h1>
+                    <p class="lead">简单、快速、高质量的音乐下载工具</p>
+                    <div class="mt-4">
+                        <a href="{{ url_for('main.search') }}" class="btn btn-primary btn-lg me-2">
+                            <i class="bi bi-search"></i> 开始搜索
+                        </a>
+                        <a href="{{ url_for('main.queue') }}" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-list-task"></i> 查看队列
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 class="mb-3">
+                <i class="bi bi-bar-chart"></i> 下载统计
+            </h3>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <h5 class="card-title">总任务数</h5>
+                    <h2 class="card-text">{{ stats.total }}</h2>
+                    <p class="text-muted small">所有下载任务</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card completed">
+                <div class="card-body">
+                    <h5 class="card-title">已完成</h5>
+                    <h2 class="card-text">{{ stats.completed }}</h2>
+                    <p class="text-muted small">下载完成</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card downloading">
+                <div class="card-body">
+                    <h5 class="card-title">下载中</h5>
+                    <h2 class="card-text">{{ stats.downloading }}</h2>
+                    <p class="text-muted small">正在下载</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card failed">
+                <div class="card-body">
+                    <h5 class="card-title">失败</h5>
+                    <h2 class="card-text">{{ stats.failed }}</h2>
+                    <p class="text-muted small">下载失败</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3 class="mb-3">
+                <i class="bi bi-clock-history"></i> 最近活动
+            </h3>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            {% if recent_activities %}
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-dark">
+                            <thead>
+                                <tr>
+                                    <th>歌曲</th>
+                                    <th>歌手</th>
+                                    <th>状态</th>
+                                    <th>进度</th>
+                                    <th>时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for activity in recent_activities %}
+                                <tr>
+                                    <td>{{ activity.song_name }}</td>
+                                    <td>{{ activity.artist_name }}</td>
+                                    <td>
+                                        <span class="badge {{ get_status_class(activity.status) }}">
+                                            {{ get_status_text(activity.status) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="progress" style="height: 6px;">
+                                            <div class="progress-bar progress-bar-striped progress-bar-animated"
+                                                 role="progressbar"
+                                                 style="width: {{ activity.progress }}%"
+                                                 aria-valuenow="{{ activity.progress }}"
+                                                 aria-valuemin="0"
+                                                 aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">{{ "%.1f"|format(activity.progress) }}%</small>
+                                    </td>
+                                    <td>{{ format_datetime(activity.updated_at) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+                    <h5>暂无最近活动</h5>
+                    <p class="text-muted">开始搜索和下载音乐吧！</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Actions Section -->
+    <div class="row mb-4 mt-4">
+        <div class="col-12">
+            <h3 class="mb-3">
+                <i class="bi bi-lightning-charge"></i> 快速操作
+            </h3>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <div class="card action-card clickable" onclick="window.location.href='{{ url_for('main.search') }}'">
+                <div class="card-body text-center">
+                    <i class="bi bi-search display-1 text-primary mb-2"></i>
+                    <h5>搜索音乐</h5>
+                    <p class="text-muted small">搜索你喜欢的歌手和歌曲</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card action-card clickable" onclick="window.location.href='{{ url_for('main.queue') }}'">
+                <div class="card-body text-center">
+                    <i class="bi bi-list-task display-1 text-success mb-2"></i>
+                    <h5>下载队列</h5>
+                    <p class="text-muted small">查看和管理下载任务</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card action-card clickable" onclick="window.location.href='{{ url_for('main.history') }}'">
+                <div class="card-body text-center">
+                    <i class="bi bi-clock-history display-1 text-warning mb-2"></i>
+                    <h5>历史记录</h5>
+                    <p class="text-muted small">查看下载历史记录</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

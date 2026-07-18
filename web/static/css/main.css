@@ -1,0 +1,588 @@
+/* Main Stylesheet for Music Downloader Web Interface
+   深色音乐主题主样式表
+ */
+
+/* ==================== CSS Variables ==================== */
+:root {
+    /* Background Colors */
+    --bg-primary: #0a0e27;
+    --bg-secondary: #1a1f3a;
+    --bg-tertiary: #2a2f4a;
+    --bg-card: #151a35;
+
+    /* Accent Colors */
+    --accent-color: #ff6b6b;
+    --accent-secondary: #4ecdc4;
+    --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --accent-gradient-hover: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+
+    /* Text Colors */
+    --text-primary: #ffffff;
+    --text-secondary: #a0a5b9;
+    --text-muted: #6c757d;
+    --text-disabled: #495057;
+
+    /* Status Colors */
+    --success-color: #2ecc71;
+    --warning-color: #f39c12;
+    --error-color: #e74c3c;
+    --info-color: #3498db;
+
+    /* Border Colors */
+    --border-color: #3a3f5a;
+    --border-hover: #4a5070;
+
+    /* Spacing */
+    --spacing-xs: 0.25rem;
+    --spacing-sm: 0.5rem;
+    --spacing-md: 1rem;
+    --spacing-lg: 1.5rem;
+    --spacing-xl: 2rem;
+
+    /* Border Radius */
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 1rem;
+
+    /* Shadows */
+    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 8px 12px rgba(0, 0, 0, 0.4);
+    --shadow-xl: 0 12px 24px rgba(0, 0, 0, 0.5);
+
+    /* Transitions */
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.3s ease;
+    --transition-slow: 0.5s ease;
+}
+
+/* ==================== Global Styles ==================== */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+/* ==================== Main Content ==================== */
+.main-content {
+    min-height: calc(100vh - 200px);
+    padding-bottom: var(--spacing-xl);
+}
+
+/* ==================== Navigation ==================== */
+.navbar {
+    background: var(--accent-gradient) !important;
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.nav-link {
+    transition: var(--transition-normal);
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--accent-secondary) !important;
+    transform: translateY(-2px);
+}
+
+.navbar-toggler {
+    border: 2px solid var(--text-primary);
+}
+
+.navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 1%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+/* ==================== Cards ==================== */
+.card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    transition: var(--transition-normal);
+    margin-bottom: var(--spacing-lg);
+}
+
+.card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+}
+
+.card-header {
+    background-color: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.card-body {
+    padding: var(--spacing-lg);
+}
+
+.card-title {
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-bottom: var(--spacing-md);
+}
+
+.card-text {
+    color: var(--text-secondary);
+}
+
+/* ==================== Gradient Card ==================== */
+.bg-gradient {
+    background: var(--accent-gradient) !important;
+    border: none;
+    color: var(--text-primary);
+}
+
+.bg-gradient .card-title,
+.bg-gradient .card-text {
+    color: var(--text-primary);
+}
+
+/* ==================== Stat Cards ==================== */
+.stat-card {
+    border-left: 4px solid var(--accent-color);
+}
+
+.stat-card.completed {
+    border-left-color: var(--success-color);
+}
+
+.stat-card.downloading {
+    border-left-color: var(--info-color);
+}
+
+.stat-card.failed {
+    border-left-color: var(--error-color);
+}
+
+.stat-card.cancelled {
+    border-left-color: var(--warning-color);
+}
+
+.stat-card .card-title {
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-sm);
+}
+
+.stat-card .card-text {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+/* ==================== Action Cards ==================== */
+.action-card {
+    cursor: pointer;
+    transition: var(--transition-normal);
+}
+
+.action-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl);
+}
+
+.action-card .display-1 {
+    font-size: 3rem;
+    color: var(--text-secondary);
+    transition: var(--transition-normal);
+}
+
+.action-card:hover .display-1 {
+    color: var(--accent-color);
+    transform: scale(1.1);
+}
+
+/* ==================== Artist Cards ==================== */
+.artist-card {
+    cursor: pointer;
+    transition: var(--transition-normal);
+    overflow: hidden;
+}
+
+.artist-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl);
+}
+
+.artist-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--accent-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    font-size: 2.5rem;
+    color: var(--text-primary);
+}
+
+.artist-card .card-title {
+    font-size: 1.1rem;
+    margin-bottom: var(--spacing-xs);
+}
+
+/* ==================== Tables ==================== */
+.table {
+    color: var(--text-primary);
+}
+
+.table-hover tbody tr {
+    transition: var(--transition-fast);
+}
+
+.table-hover tbody tr:hover {
+    background-color: var(--bg-tertiary);
+}
+
+.table-dark {
+    background-color: var(--bg-card);
+}
+
+.table-dark th,
+.table-dark td {
+    border-color: var(--border-color);
+}
+
+.table-dark thead th {
+    background-color: var(--bg-tertiary);
+    border-bottom: 2px solid var(--border-color);
+}
+
+/* ==================== Song Info ==================== */
+.song-info {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.song-info i {
+    font-size: 1.25rem;
+}
+
+/* ==================== Buttons ==================== */
+.btn {
+    border-radius: var(--radius-md);
+    transition: var(--transition-normal);
+    font-weight: 500;
+    border: none;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-primary {
+    background: var(--accent-gradient);
+    color: var(--text-primary);
+}
+
+.btn-primary:hover {
+    background: var(--accent-gradient-hover);
+    color: var(--text-primary);
+}
+
+.btn-outline-light,
+.btn-outline-primary,
+.btn-outline-secondary {
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.btn-outline-light:hover,
+.btn-outline-primary:hover,
+.btn-outline-secondary:hover {
+    background-color: var(--bg-tertiary);
+    color: var(--text-primary);
+    border-color: var(--border-hover);
+}
+
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+.btn-group .btn {
+    margin: 0;
+}
+
+/* ==================== Forms ==================== */
+.form-control,
+.form-select {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: var(--radius-md);
+    transition: var(--transition-fast);
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--bg-secondary);
+    border-color: var(--accent-color);
+    color: var(--text-primary);
+    box-shadow: 0 0 0 0.2rem rgba(255, 107, 107, 0.25);
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+}
+
+.input-group-text {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+/* ==================== Progress Bars ==================== */
+.progress {
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-md);
+    height: 20px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: var(--accent-gradient);
+    transition: width var(--transition-normal);
+}
+
+.progress-bar-striped {
+    background-image: linear-gradient(
+        45deg,
+        rgba(255, 255, 255, 0.15) 25%,
+        transparent 25%,
+        transparent 50%,
+        rgba(255, 255, 255, 0.15) 50%,
+        rgba(255, 255, 255, 0.15) 75%,
+        transparent 75%,
+        transparent
+    );
+    background-size: 1rem 1rem;
+}
+
+.progress-bar-animated {
+    animation: progress-bar-stripes 1s linear infinite;
+}
+
+@keyframes progress-bar-stripes {
+    0% { background-position: 1rem 0; }
+    100% { background-position: 0 0; }
+}
+
+/* ==================== Status Badges ==================== */
+.badge {
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+}
+
+.status-pending {
+    background-color: var(--text-muted);
+}
+
+.status-downloading {
+    background-color: var(--info-color);
+}
+
+.status-uploading {
+    background-color: var(--accent-secondary);
+}
+
+.status-completed {
+    background-color: var(--success-color);
+}
+
+.status-failed {
+    background-color: var(--error-color);
+}
+
+.status-cancelled {
+    background-color: var(--warning-color);
+}
+
+.status-paused {
+    background-color: var(--warning-color);
+}
+
+.status-unknown {
+    background-color: var(--text-muted);
+}
+
+/* ==================== Footer ==================== */
+.footer {
+    background-color: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+    padding: var(--spacing-xl) 0;
+    margin-top: var(--spacing-xl);
+}
+
+.footer a {
+    color: var(--text-secondary);
+    transition: var(--transition-fast);
+}
+
+.footer a:hover {
+    color: var(--accent-color);
+}
+
+/* ==================== Error Card ==================== */
+.error-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: var(--text-primary);
+}
+
+.error-icon {
+    font-size: 5rem;
+    margin-bottom: var(--spacing-lg);
+    color: var(--error-color);
+}
+
+.error-card h1 {
+    font-size: 6rem;
+    font-weight: 700;
+    color: var(--error-color);
+    line-height: 1;
+}
+
+.error-card h3 {
+    font-weight: 600;
+}
+
+.error-card .btn {
+    border: 2px solid var(--text-primary);
+}
+
+/* ==================== Toasts ==================== */
+.toast {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.toast-header {
+    background-color: var(--bg-tertiary);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.toast-body {
+    color: var(--text-secondary);
+}
+
+/* ==================== Tabs ==================== */
+.nav-tabs {
+    border-bottom: 2px solid var(--border-color);
+}
+
+.nav-tabs .nav-link {
+    color: var(--text-secondary);
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: var(--transition-fast);
+}
+
+.nav-tabs .nav-link:hover {
+    color: var(--text-primary);
+    border-color: transparent;
+}
+
+.nav-tabs .nav-link.active {
+    background-color: transparent;
+    color: var(--accent-color);
+    border-bottom-color: var(--accent-color);
+}
+
+/* ==================== Alerts ==================== */
+.alert {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.alert-success {
+    background-color: rgba(46, 204, 113, 0.1);
+    border-color: var(--success-color);
+}
+
+.alert-danger {
+    background-color: rgba(231, 76, 60, 0.1);
+    border-color: var(--error-color);
+}
+
+.alert-warning {
+    background-color: rgba(243, 156, 18, 0.1);
+    border-color: var(--warning-color);
+}
+
+.alert-info {
+    background-color: rgba(52, 152, 219, 0.1);
+    border-color: var(--info-color);
+}
+
+/* ==================== Scrollbar ==================== */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--bg-tertiary);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--border-hover);
+}
+
+/* ==================== Utility Classes ==================== */
+.clickable {
+    cursor: pointer;
+}
+
+.text-gradient {
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.text-accent {
+    color: var(--accent-color);
+}
+
+.bg-accent {
+    background-color: var(--accent-color);
+}
+
+.border-accent {
+    border-color: var(--accent-color);
+}

@@ -1,0 +1,490 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - 设置{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h3 class="mb-4">
+        <i class="bi bi-gear"></i> 设置
+    </h3>
+
+    <!-- Settings Tabs -->
+    <ul class="nav nav-tabs mb-4" id="settingsTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="quark-tab" data-bs-toggle="tab" data-bs-target="#quark"
+                    type="button" role="tab">夸克网盘</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="download-tab" data-bs-toggle="tab" data-bs-target="#download"
+                    type="button" role="tab">下载设置</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="directories-tab" data-bs-toggle="tab" data-bs-target="#directories"
+                    type="button" role="tab">目录设置</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="system-tab" data-bs-toggle="tab" data-bs-target="#system"
+                    type="button" role="tab">系统信息</button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="settingsTabsContent">
+        <!-- Quark Settings -->
+        <div class="tab-pane fade show active" id="quark" role="tabpanel">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="mb-3">
+                        <i class="bi bi-cloud"></i> 夸克网盘配置
+                    </h5>
+
+                    <form id="quarkForm">
+                        <div class="mb-3">
+                            <label for="quarkUsername" class="form-label">用户名</label>
+                            <input type="text" class="form-control" id="quarkUsername"
+                                   placeholder="请输入夸克网盘用户名">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="quarkPassword" class="form-label">密码</label>
+                            <input type="password" class="form-control" id="quarkPassword"
+                                   placeholder="请输入夸克网盘密码">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="quarkBasePath" class="form-label">基础路径</label>
+                            <input type="text" class="form-control" id="quarkBasePath"
+                                   placeholder="例如: /MusicDownloads" value="/MusicDownloads">
+                            <div class="form-text">上传到夸克网盘的基础路径</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> 保存配置
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="testQuarkConnection()">
+                                <i class="bi bi-plug"></i> 测试连接
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Download Settings -->
+        <div class="tab-pane fade" id="download" role="tabpanel">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="mb-3">
+                        <i class="bi bi-download"></i> 下载配置
+                    </h5>
+
+                    <form id="downloadForm">
+                        <div class="mb-3">
+                            <label for="concurrentDownloads" class="form-label">并发下载数</label>
+                            <input type="number" class="form-control" id="concurrentDownloads"
+                                   min="1" max="10" value="3">
+                            <div class="form-text">同时下载的歌曲数量 (1-10)</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="maxRetries" class="form-label">最大重试次数</label>
+                            <input type="number" class="form-control" id="maxRetries"
+                                   min="0" max="10" value="3">
+                            <div class="form-text">下载失败时的最大重试次数</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="retryDelay" class="form-label">重试延迟 (秒)</label>
+                            <input type="number" class="form-control" id="retryDelay"
+                                   min="1" max="60" value="5">
+                            <div class="form-text">重试前的等待时间</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="timeout" class="form-label">超时时间 (秒)</label>
+                            <input type="number" class="form-control" id="timeout"
+                                   min="30" max="600" value="300">
+                            <div class="form-text">单个下载任务的超时时间</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="chunkSize" class="form-label">分块大小</label>
+                            <select class="form-select" id="chunkSize">
+                                <option value="4096">4KB</option>
+                                <option value="8192" selected>8KB</option>
+                                <option value="16384">16KB</option>
+                                <option value="32768">32KB</option>
+                                <option value="65536">64KB</option>
+                            </select>
+                            <div class="form-text">下载分块大小</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> 保存配置
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Directories Settings -->
+        <div class="tab-pane fade" id="directories" role="tabpanel">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="mb-3">
+                        <i class="bi bi-folder"></i> 目录配置
+                    </h5>
+
+                    <form id="directoriesForm">
+                        <div class="mb-3">
+                            <label for="downloadsDir" class="form-label">下载目录</label>
+                            <input type="text" class="form-control" id="downloadsDir"
+                                   placeholder="例如: ./downloads">
+                            <div class="form-text">音乐文件的下载目录</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="tempDir" class="form-label">临时目录</label>
+                            <input type="text" class="form-control" id="tempDir"
+                                   placeholder="例如: ./temp">
+                            <div class="form-text">临时文件存储目录</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="logsDir" class="form-label">日志目录</label>
+                            <input type="text" class="form-control" id="logsDir"
+                                   placeholder="例如: ./logs">
+                            <div class="form-text">日志文件存储目录</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> 保存配置
+                            </button>
+                            <button type="button" class="btn btn-warning" onclick="cleanTempFiles()">
+                                <i class="bi bi-trash"></i> 清理临时文件
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Information -->
+        <div class="tab-pane fade" id="system" role="tabpanel">
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="mb-3">
+                                <i class="bi bi-info-circle"></i> 系统信息
+                            </h5>
+                            <div id="systemInfo">
+                                <p class="text-muted">加载中...</p>
+                            </div>
+                            <button class="btn btn-primary mt-3" onclick="loadSystemInfo()">
+                                <i class="bi bi-arrow-counterclockwise"></i> 刷新
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="mb-3">
+                                <i class="bi bi-heart"></i> 健康状态
+                            </h5>
+                            <div id="healthStatus">
+                                <p class="text-muted">检查中...</p>
+                            </div>
+                            <button class="btn btn-success mt-3" onclick="checkHealth()">
+                                <i class="bi bi-check-circle"></i> 检查
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="mb-3">
+                                <i class="bi bi-database"></i> 数据库管理
+                            </h5>
+                            <div class="btn-group">
+                                <button class="btn btn-info" onclick="exportDatabase()">
+                                    <i class="bi bi-download"></i> 导出数据
+                                </button>
+                                <button class="btn btn-warning" onclick="optimizeDatabase()">
+                                    <i class="bi bi-speedometer2"></i> 优化数据库
+                                </button>
+                                <button class="btn btn-danger" onclick="clearOldRecords()">
+                                    <i class="bi bi-trash"></i> 清除旧记录
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Load settings on page load
+    $(document).ready(function() {
+        loadSettings();
+        loadSystemInfo();
+        checkHealth();
+    });
+
+    function loadSettings() {
+        // Load quark settings
+        $.ajax({
+            url: '/api/settings',
+            method: 'GET',
+            success: function(response) {
+                if (response.success) {
+                    const settings = response.data;
+
+                    // Quark settings
+                    if (settings.quark) {
+                        $('#quarkUsername').val(settings.quark.username || '');
+                        $('#quarkPassword').val(settings.quark.password || '');
+                        $('#quarkBasePath').val(settings.quark.base_path || '/MusicDownloads');
+                    }
+
+                    // Download settings
+                    if (settings.download) {
+                        $('#concurrentDownloads').val(settings.download.concurrent_downloads || 3);
+                        $('#maxRetries').val(settings.download.max_retries || 3);
+                        $('#retryDelay').val(settings.download.retry_delay || 5);
+                        $('#timeout').val(settings.download.timeout || 300);
+                        $('#chunkSize').val(settings.download.chunk_size || 8192);
+                    }
+
+                    // Directory settings
+                    if (settings.directories) {
+                        $('#downloadsDir').val(settings.directories.downloads || './downloads');
+                        $('#tempDir').val(settings.directories.temp || './temp');
+                        $('#logsDir').val(settings.directories.logs || './logs');
+                    }
+                }
+            },
+            error: function(xhr, status, error) {
+                showToast('error', '错误', '加载设置失败: ' + error);
+            }
+        });
+    }
+
+    function saveQuarkSettings() {
+        $.ajax({
+            url: '/api/settings/quark',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                username: $('#quarkUsername').val(),
+                password: $('#quarkPassword').val(),
+                base_path: $('#quarkBasePath').val()
+            }),
+            success: function(response) {
+                if (response.success) {
+                    showToast('success', '成功', '夸克网盘配置已保存');
+                } else {
+                    showToast('error', '错误', response.error);
+                }
+            },
+            error: function(xhr, status, error) {
+                showToast('error', '错误', '保存配置失败: ' + error);
+            }
+        });
+    }
+
+    function testQuarkConnection() {
+        showToast('info', '提示', '连接测试功能即将推出');
+    }
+
+    function saveDownloadSettings() {
+        const settings = {
+            concurrent_downloads: parseInt($('#concurrentDownloads').val()),
+            max_retries: parseInt($('#maxRetries').val()),
+            retry_delay: parseInt($('#retryDelay').val()),
+            timeout: parseInt($('#timeout').val()),
+            chunk_size: parseInt($('#chunkSize').val())
+        };
+
+        $.ajax({
+            url: '/api/settings',
+            method: 'PUT',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                download: settings
+            }),
+            success: function(response) {
+                if (response.success) {
+                    showToast('success', '成功', '下载配置已保存');
+                } else {
+                    showToast('error', '错误', response.error);
+                }
+            },
+            error: function(xhr, status, error) {
+                showToast('error', '错误', '保存配置失败: ' + error);
+            }
+        });
+    }
+
+    function saveDirectorySettings() {
+        const settings = {
+            downloads: $('#downloadsDir').val(),
+            temp: $('#tempDir').val(),
+            logs: $('#logsDir').val()
+        };
+
+        $.ajax({
+            url: '/api/settings',
+            method: 'PUT',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                directories: settings
+            }),
+            success: function(response) {
+                if (response.success) {
+                    showToast('success', '成功', '目录配置已保存');
+                } else {
+                    showToast('error', '错误', response.error);
+                }
+            },
+            error: function(xhr, status, error) {
+                showToast('error', '错误', '保存配置失败: ' + error);
+            }
+        });
+    }
+
+    function cleanTempFiles() {
+        if (!confirm('确定要清理临时文件吗？')) {
+            return;
+        }
+
+        showToast('info', '提示', '清理功能即将推出');
+    }
+
+    function loadSystemInfo() {
+        $.ajax({
+            url: '/api/system/info',
+            method: 'GET',
+            success: function(response) {
+                if (response.success) {
+                    const data = response.data;
+                    let html = '';
+
+                    if (data.cpu) {
+                        html += `
+                            <p><strong>CPU:</strong> ${data.cpu.usage_percent.toFixed(1)}% (${data.cpu.core_count} 核心)</p>
+                        `;
+                    }
+
+                    if (data.memory) {
+                        html += `
+                            <p><strong>内存:</strong> ${formatFileSize(data.memory.available)} / ${formatFileSize(data.memory.total)} (${data.memory.usage_percent.toFixed(1)}%)</p>
+                        `;
+                    }
+
+                    if (data.disk) {
+                        html += `
+                            <p><strong>磁盘:</strong> ${formatFileSize(data.disk.free)} / ${formatFileSize(data.disk.total)} (${data.disk.usage_percent.toFixed(1)}%)</p>
+                        `;
+                    }
+
+                    if (html) {
+                        $('#systemInfo').html(html);
+                    } else if (data.message) {
+                        $('#systemInfo').html(`<p class="text-muted">${data.message}</p>`);
+                    } else {
+                        $('#systemInfo').html('<p>系统信息加载失败</p>');
+                    }
+                }
+            },
+            error: function(xhr, status, error) {
+                $('#systemInfo').html('<p class="text-danger">加载系统信息失败</p>');
+            }
+        });
+    }
+
+    function checkHealth() {
+        $.ajax({
+            url: '/api/system/health',
+            method: 'GET',
+            success: function(response) {
+                if (response.success && response.status === 'healthy') {
+                    $('#healthStatus').html(`
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i> 系统运行正常
+                        </div>
+                        <p class="text-muted small">检查时间: ${new Date().toLocaleString()}</p>
+                    `);
+                } else {
+                    $('#healthStatus').html(`
+                        <div class="alert alert-danger">
+                            <i class="bi bi-exclamation-triangle"></i> 系统异常
+                        </div>
+                        <p class="text-danger">${response.error || '未知错误'}</p>
+                    `);
+                }
+            },
+            error: function(xhr, status, error) {
+                $('#healthStatus').html(`
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle"></i> 健康检查失败
+                    </div>
+                    <p class="text-danger">${error}</p>
+                `);
+            }
+        });
+    }
+
+    function exportDatabase() {
+        showToast('info', '提示', '导出功能即将推出');
+    }
+
+    function optimizeDatabase() {
+        showToast('info', '提示', '优化功能即将推出');
+    }
+
+    function clearOldRecords() {
+        if (!confirm('确定要清除30天前的旧记录吗？')) {
+            return;
+        }
+
+        showToast('info', '提示', '清除功能即将推出');
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i];
+    }
+
+    // Form submissions
+    $('#quarkForm').on('submit', function(e) {
+        e.preventDefault();
+        saveQuarkSettings();
+    });
+
+    $('#downloadForm').on('submit', function(e) {
+        e.preventDefault();
+        saveDownloadSettings();
+    });
+
+    $('#directoriesForm').on('submit', function(e) {
+        e.preventDefault();
+        saveDirectorySettings();
+    });
+</script>
+{% endblock %}

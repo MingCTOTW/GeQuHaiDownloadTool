@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - 历史记录{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- History Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3 class="mb-2">
+                                <i class="bi bi-clock-history"></i> 下载历史
+                            </h3>
+                            <p class="text-muted mb-0">
+                                共 <span id="totalCount">{{ history_data.total }}</span> 条记录
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="row">
+                                <div class="col-md-6 mb-2 mb-md-0">
+                                    <select class="form-select" id="statusFilter" onchange="filterHistory()">
+                                        <option value="all" {% if current_status == 'all' %}selected{% endif %}>全部状态</option>
+                                        <option value="completed" {% if current_status == 'completed' %}selected{% endif %}>已完成</option>
+                                        <option value="failed" {% if current_status == 'failed' %}selected{% endif %}>失败</option>
+                                        <option value="cancelled" {% if current_status == 'cancelled' %}selected{% endif %}>已取消</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <button class="btn btn-outline-primary" onclick="refreshHistory()">
+                                        <i class="bi bi-arrow-clockwise"></i> 刷新
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card">
+                <div class="card-body">
+                    <h5 class="card-title">总任务</h5>
+                    <h2 class="card-text">{{ stats.total }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card completed">
+                <div class="card-body">
+                    <h5 class="card-title">成功</h5>
+                    <h2 class="card-text">{{ stats.completed }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card failed">
+                <div class="card-body">
+                    <h5 class="card-title">失败</h5>
+                    <h2 class="card-text">{{ stats.failed }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card cancelled">
+                <div class="card-body">
+                    <h5 class="card-title">取消</h5>
+                    <h2 class="card-text">{{ stats.cancelled }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Items -->
+    <div class="row">
+        <div class="col-12">
+            {% if history_data.items %}
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-dark">
+                            <thead>
+                                <tr>
+                                    <th>歌曲</th>
+                                    <th>歌手</th>
+                                    <th>状态</th>
+                                    <th>文件大小</th>
+                                    <th>下载时间</th>
+                                    <th>完成时间</th>
+                                    <th>重试次数</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTable">
+                                {% for item in history_data.items %}
+                                <tr data-task-id="{{ item.task_id }}">
+                                    <td>
+                                        <div class="song-info">
+                                            <i class="bi bi-music-note text-primary"></i>
+                                            {{ item.song_name }}
+                                        </div>
+                                    </td>
+                                    <td>{{ item.artist_name }}</td>
+                                    <td>
+                                        <span class="badge {{ get_status_class(item.status) }}">
+                                            {{ get_status_text(item.status) }}
+                                        </span>
+                                    </td>
+                                    <td>{{ format_file_size(item.file_size) }}</td>
+                                    <td>{{ format_datetime(item.start_time) }}</td>
+                                    <td>{{ format_datetime(item.complete_time) }}</td>
+                                    <td>{{ item.retry_count }}</td>
+                                    <td>
+                                        {% if item.status == 'failed' %}
+                                        <button class="btn btn-sm btn-primary" onclick="retryDownload('{{ item.task_id }}', '{{ item.artist_name }}', '{{ item.song_name }}', '{{ item.song_id }}')"
+                                                title="重新下载">
+                                            <i class="bi bi-arrow-counterclockwise"></i> 重试
+                                        </button>
+                                        {% elif item.status == 'completed' %}
+                                        <button class="btn btn-sm btn-info" onclick="showDownloadDetails('{{ item.task_id }}')"
+                                                title="查看详情">
+                                            <i class="bi bi-info-circle"></i> 详情
+                                        </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if history_data.pages > 1 %}
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if history_data.has_prev %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ history_data.prev_page }}&status={{ current_status }}"
+                                   aria-label="Previous">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link" aria-hidden="true">&laquo;</span>
+                            </li>
+                            {% endif %}
+
+                            {% for page_num in history_data.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                                {% if page_num %}
+                                    {% if page_num == history_data.page %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ page_num }}</span>
+                                    </li>
+                                    {% else %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_num }}&status={{ current_status }}">
+                                            {{ page_num }}
+                                        </a>
+                                    </li>
+                                    {% endif %}
+                                {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {% if history_data.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ history_data.next_page }}&status={{ current_status }}"
+                                   aria-label="Next">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link" aria-hidden="true">&raquo;</span>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-clock-history display-1 text-muted mb-3"></i>
+                    <h5>暂无历史记录</h5>
+                    <p class="text-muted">还没有下载记录</p>
+                    <a href="{{ url_for('main.search') }}" class="btn btn-primary">
+                        <i class="bi bi-search"></i> 开始下载
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function refreshHistory() {
+        const status = $('#statusFilter').val();
+        window.location.href = `?status=${status}`;
+    }
+
+    function filterHistory() {
+        refreshHistory();
+    }
+
+    function retryDownload(taskId, artistName, songName, songId) {
+        $.ajax({
+            url: '/api/download/song',
+            method: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({
+                song_id: songId,
+                song_name: songName,
+                artist_name: artistName
+            }),
+            success: function(response) {
+                if (response.success) {
+                    showToast('success', '成功', '已重新添加到下载队列');
+                    refreshHistory();
+                } else {
+                    showToast('error', '错误', response.error);
+                }
+            },
+            error: function(xhr, status, error) {
+                showToast('error', '错误', '重新下载失败: ' + error);
+            }
+        });
+    }
+
+    function showDownloadDetails(taskId) {
+        $.ajax({
+            url: `/api/progress/${taskId}`,
+            method: 'GET',
+            success: function(response) {
+                if (response.success) {
+                    const data = response.data;
+                    let html = `
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>歌曲信息</h6>
+                                <p><strong>歌曲:</strong> ${data.song_name}</p>
+                                <p><strong>歌手:</strong> ${data.artist_name}</p>
+                                <p><strong>歌曲ID:</strong> ${data.song_id}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>下载信息</h6>
+                                <p><strong>文件大小:</strong> ${formatFileSize(data.file_size)}</p>
+                                <p><strong>下载字节数:</strong> ${formatFileSize(data.downloaded_bytes)}</p>
+                                <p><strong>进度:</strong> ${data.progress.toFixed(1)}%</p>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <h6>路径信息</h6>
+                                <p><strong>本地路径:</strong> ${data.local_path || '-'}</p>
+                                <p><strong>夸克路径:</strong> ${data.quark_path || '-'}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>时间信息</h6>
+                                <p><strong>开始时间:</strong> ${data.start_time || '-'}</p>
+                                <p><strong>完成时间:</strong> ${data.complete_time || '-'}</p>
+                                <p><strong>重试次数:</strong> ${data.retry_count}</p>
+                            </div>
+                        </div>
+                    `;
+
+                    if (data.error_message) {
+                        html += `
+                            <div class="row mt-3">
+                                <div class="col-12">
+                                    <h6>错误信息</h6>
+                                    <div class="alert alert-danger">${data.error_message}</div>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    // Show in modal (you can add a modal to your template)
+                    showToast('info', '下载详情', '详情已加载');
+                } else {
+                    showToast('error', '错误', response.error);
+                }
+            },
+            error: function(xhr, status, error) {
+                showToast('error', '错误', '获取下载详情失败: ' + error);
+            }
+        });
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i];
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,416 @@
+/* Responsive Stylesheet for Music Downloader Web Interface
+   响应式设计样式表
+ */
+
+/* ==================== Mobile First ==================== */
+
+/* Extra Small Devices (phones, 576px and below) */
+@media (max-width: 575.98px) {
+    /* Navigation */
+    .navbar-brand {
+        font-size: 1rem;
+    }
+
+    .navbar-nav .nav-link {
+        padding: 0.5rem 1rem;
+    }
+
+    /* Cards */
+    .card-body {
+        padding: var(--spacing-md);
+    }
+
+    /* Stat Cards */
+    .stat-card .card-text {
+        font-size: 1.5rem;
+    }
+
+    /* Tables */
+    .table-responsive {
+        border: none;
+    }
+
+    /* Forms */
+    .form-control,
+    .form-select {
+        font-size: 16px; /* Prevent iOS zoom */
+    }
+
+    .input-group-lg .form-control,
+    .input-group-lg .input-group-text {
+        font-size: 1rem;
+    }
+
+    /* Buttons */
+    .btn {
+        width: 100%;
+        margin-bottom: var(--spacing-sm);
+    }
+
+    .btn-group {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .btn-group .btn {
+        margin-bottom: 0;
+        border-radius: var(--radius-md);
+    }
+
+    /* Action Cards */
+    .action-card .display-1 {
+        font-size: 2.5rem;
+    }
+
+    /* Artist Cards */
+    .artist-avatar {
+        width: 60px;
+        height: 60px;
+        font-size: 2rem;
+    }
+
+    /* Error Card */
+    .error-card h1 {
+        font-size: 4rem;
+    }
+
+    .error-icon {
+        font-size: 3rem;
+    }
+
+    /* Footer */
+    .footer {
+        padding: var(--spacing-lg) 0;
+    }
+
+    /* Hide elements on mobile */
+    .d-mobile-none {
+        display: none !important;
+    }
+
+    /* Spacing adjustments */
+    .container {
+        padding-left: var(--spacing-md);
+        padding-right: var(--spacing-md);
+    }
+}
+
+/* ==================== Small Devices (landscape phones, 576px and up) */
+@media (min-width: 576px) and (max-width: 767.98px) {
+    /* Navigation */
+    .navbar-brand {
+        font-size: 1.1rem;
+    }
+
+    /* Tables */
+    .table-responsive {
+        border: none;
+    }
+
+    /* Buttons */
+    .btn-group {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .btn-group .btn {
+        margin-bottom: var(--spacing-xs);
+    }
+
+    /* Artist Cards */
+    .artist-avatar {
+        width: 70px;
+        height: 70px;
+        font-size: 2.25rem;
+    }
+}
+
+/* ==================== Medium Devices (tablets, 768px and up) */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    /* Navigation */
+    .navbar-brand {
+        font-size: 1.2rem;
+    }
+
+    /* Cards */
+    .card-body {
+        padding: var(--spacing-lg);
+    }
+
+    /* Tables */
+    .table-responsive {
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+    }
+
+    /* Forms */
+    .form-control,
+    .form-select {
+        font-size: 1rem;
+    }
+
+    /* Artist Cards */
+    .artist-avatar {
+        width: 75px;
+        height: 75px;
+        font-size: 2.25rem;
+    }
+
+    /* Action Cards */
+    .action-card .display-1 {
+        font-size: 2.75rem;
+    }
+
+    /* Error Card */
+    .error-card h1 {
+        font-size: 5rem;
+    }
+
+    .error-icon {
+        font-size: 4rem;
+    }
+}
+
+/* ==================== Large Devices (desktops, 992px and up) */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    /* Navigation */
+    .navbar-brand {
+        font-size: 1.25rem;
+    }
+
+    /* Cards */
+    .card-body {
+        padding: var(--spacing-xl);
+    }
+
+    /* Artist Cards */
+    .artist-avatar {
+        width: 80px;
+        height: 80px;
+        font-size: 2.5rem;
+    }
+
+    /* Action Cards */
+    .action-card .display-1 {
+        font-size: 3rem;
+    }
+
+    /* Error Card */
+    .error-card h1 {
+        font-size: 5.5rem;
+    }
+
+    .error-icon {
+        font-size: 4.5rem;
+    }
+}
+
+/* ==================== Extra Large Devices (large desktops, 1200px and up) */
+@media (min-width: 1200px) {
+    /* Navigation */
+    .navbar-brand {
+        font-size: 1.5rem;
+    }
+
+    /* Cards */
+    .card-body {
+        padding: var(--spacing-xl);
+    }
+
+    /* Artist Cards */
+    .artist-avatar {
+        width: 90px;
+        height: 90px;
+        font-size: 2.75rem;
+    }
+
+    /* Action Cards */
+    .action-card .display-1 {
+        font-size: 3.25rem;
+    }
+
+    /* Error Card */
+    .error-card h1 {
+        font-size: 6rem;
+    }
+
+    .error-icon {
+        font-size: 5rem;
+    }
+}
+
+/* ==================== Touch Optimizations ==================== */
+@media (hover: none) and (pointer: coarse) {
+    /* Increase touch targets */
+    .btn {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0.5rem 1rem;
+    }
+
+    .navbar-toggler {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 44px;
+        padding: 0.75rem;
+    }
+
+    /* Increase spacing for touch */
+    .card,
+    .btn,
+    .nav-link {
+        margin-bottom: var(--spacing-md);
+    }
+
+    /* Remove hover effects on touch devices */
+    .card:hover,
+    .artist-card:hover,
+    .action-card:hover {
+        transform: none;
+    }
+
+    /* Make tables scrollable horizontally */
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* ==================== Print Styles ==================== */
+@media print {
+    /* Hide non-essential elements */
+    .navbar,
+    .footer,
+    .btn,
+    .pagination,
+    .toast-container {
+        display: none !important;
+    }
+
+    /* Improve readability */
+    body {
+        background-color: white;
+        color: black;
+    }
+
+    .card {
+        border: 1px solid #ddd;
+        box-shadow: none;
+        page-break-inside: avoid;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        border: 1px solid #ddd;
+        padding: 8px;
+    }
+
+    /* Print in landscape */
+    @page {
+        size: landscape;
+        margin: 1cm;
+    }
+}
+
+/* ==================== High DPI Displays ==================== */
+@media (-webkit-min-device-pixel-ratio: 2),
+       (min-resolution: 192dpi) {
+    /* Improve font rendering */
+    * {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Improve icon rendering */
+    .bi {
+        -webkit-font-smoothing: antialiased;
+    }
+}
+
+/* ==================== Dark Mode Preferences ==================== */
+@media (prefers-color-scheme: dark) {
+    /* Already using dark theme, but can enhance */
+    :root {
+        --bg-primary: #0a0e27;
+        --bg-secondary: #1a1f3a;
+        --bg-tertiary: #2a2f4a;
+        --bg-card: #151a35;
+    }
+}
+
+/* ==================== Reduced Motion Preferences ==================== */
+@media (prefers-reduced-motion: reduce) {
+    /* Reduce animations */
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .progress-bar-animated {
+        animation: none;
+    }
+
+    .progress-bar-striped {
+        background-image: none;
+    }
+}
+
+/* ==================== Landscape Mobile ==================== */
+@media (max-width: 767.98px) and (orientation: landscape) {
+    /* Adjust spacing for landscape mobile */
+    .container {
+        padding-top: var(--spacing-sm);
+        padding-bottom: var(--spacing-sm);
+    }
+
+    /* Compact card layout */
+    .card-body {
+        padding: var(--spacing-sm);
+    }
+
+    /* Smaller fonts */
+    h1 { font-size: 1.75rem; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.25rem; }
+    h4 { font-size: 1.1rem; }
+    h5 { font-size: 1rem; }
+}
+
+/* ==================== Orientation Changes ==================== */
+@media (orientation: portrait) {
+    /* Portrait-specific adjustments */
+    .artist-card .card-body {
+        padding: var(--spacing-md);
+    }
+}
+
+@media (orientation: landscape) {
+    /* Landscape-specific adjustments */
+    .action-card .card-body {
+        padding: var(--spacing-lg);
+    }
+}
+
+/* ==================== Safe Areas (Notch devices) ==================== */
+@supports (padding: max(0px)) {
+    .container {
+        padding-left: max(1rem, env(safe-area-inset-left));
+        padding-right: max(1rem, env(safe-area-inset-right));
+    }
+
+    .navbar {
+        padding-left: max(1rem, env(safe-area-inset-left));
+        padding-right: max(1rem, env(safe-area-inset-right));
+    }
+}

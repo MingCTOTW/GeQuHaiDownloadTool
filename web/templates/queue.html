@@ -1,0 +1,360 @@
+{% extends "base.html" %}
+
+{% block title %}{{ app_name }} - 下载队列{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Queue Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3 class="mb-2">
+                                <i class="bi bi-list-task"></i> 下载队列
+                            </h3>
+                            <p class="text-muted mb-0">
+                                共 <span id="queueCount">{{ queue_items|length }}</span> 个任务
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="btn-group">
+                                <button class="btn btn-outline-primary" onclick="refreshQueue()">
+                                    <i class="bi bi-arrow-clockwise"></i> 刷新
+                                </button>
+                                <button class="btn btn-outline-danger" onclick="clearCompleted()">
+                                    <i class="bi bi-trash"></i> 清除已完成
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Queue Items -->
+    <div class="row">
+        <div class="col-12">
+            {% if queue_items %}
+            <div class="card">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-dark">
+                            <thead>
+                                <tr>
+                                    <th>歌曲</th>
+                                    <th>歌手</th>
+                                    <th>状态</th>
+                                    <th>进度</th>
+                                    <th>速度</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="queueTable">
+                                {% for item in queue_items %}
+                                <tr data-task-id="{{ item.task_id }}">
+                                    <td>
+                                        <div class="song-info">
+                                            <i class="bi bi-music-note text-primary"></i>
+                                            {{ item.song_name }}
+                                        </div>
+                                    </td>
+                                    <td>{{ item.artist_name }}</td>
+                                    <td>
+                                        <span class="badge {{ get_status_class(item.status) }}">
+                                            {{ get_status_text(item.status) }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="progress mb-1" style="height: 20px;">
+                                            <div class="progress-bar progress-bar-striped progress-bar-animated {{ get_status_class(item.status) }}"
+                                                 role="progressbar"
+                                                 style="width: {{ item.progress }}%"
+                                                 aria-valuenow="{{ item.progress }}"
+                                                 aria-valuemin="0"
+                                                 aria-valuemax="100">
+                                                {{ "%.1f"|format(item.progress) }}%
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">
+                                            {{ format_file_size(item.downloaded_bytes) }} /
+                                            {{ format_file_size(item.file_size) }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        {% if item.download_speed > 0 %}
+                                        {{ format_file_size(item.download_speed) }}/s
+                                        {% else %}
+                                        -
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            {% if item.status in ['downloading', 'uploading'] %}
+                                            <button class="btn btn-warning" onclick="pauseTask('{{ item.task_id }}')"
+                                                    title="暂停">
+                                                <i class="bi bi-pause"></i>
+                                            </button>
+                                            {% elif item.status == 'paused' %}
+                                            <button class="btn btn-success" onclick="resumeTask('{{ item.task_id }}')"
+                                                    title="恢复">
+                                                <i class="bi bi-play"></i>
+                                            </button>
+                                            {% endif %}
+
+                                            <button class="btn btn-danger" onclick="cancelTask('{{ item.task_id }}')"
+                                                    title="取消">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+                    <h5>下载队列为空</h5>
+                    <p class="text-muted">没有正在进行的下载任务</p>
+                    <a href="{{ url_for('main.search') }}" class="btn btn-primary">
+                        <i class="bi bi-search"></i> 搜索音乐
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Refresh queue on page load
+    $(document).ready(function() {
+        refreshQueue();
+    });
+
+    function refreshQueue() {
+        $.ajax({
+            url: '/api/queue',
+            method: 'GET',
+            success: function(response) {
+                if (response.success) {
+                    updateQueueTable(response.data);
+                } else {
+                    showToast('error', '错误', '刷新队列失败');
+                }
+            },
+            error: function(xhr, status, error) {
+                showToast('error', '错误', '刷新队列失败: ' + error);
+            }
+        });
+    }
+
+    function updateQueueTable(items) {
+        $('#queueCount').text(items.length);
+
+        if (items.length === 0) {
+            $('#queueTable').closest('.card').html(`
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+                    <h5>下载队列为空</h5>
+                    <p class="text-muted">没有正在进行的下载任务</p>
+                    <a href="${url_for('main.search')}" class="btn btn-primary">
+                        <i class="bi bi-search"></i> 搜索音乐
+                    </a>
+                </div>
+            `);
+            return;
+        }
+
+        let html = '';
+        items.forEach(item => {
+            const statusText = getStatusText(item.status);
+            const statusClass = getStatusClass(item.status);
+            const progress = item.progress.toFixed(1);
+            const downloadedSize = formatFileSize(item.downloaded_bytes);
+            const fileSize = formatFileSize(item.file_size);
+            const speed = item.download_speed > 0 ? formatFileSize(item.download_speed) + '/s' : '-';
+
+            let actionButtons = '';
+            if (item.status === 'downloading' || item.status === 'uploading') {
+                actionButtons += `
+                    <button class="btn btn-warning" onclick="pauseTask('${item.task_id}')" title="暂停">
+                        <i class="bi bi-pause"></i>
+                    </button>
+                `;
+            } else if (item.status === 'paused') {
+                actionButtons += `
+                    <button class="btn btn-success" onclick="resumeTask('${item.task_id}')" title="恢复">
+                        <i class="bi bi-play"></i>
+                    </button>
+                `;
+            }
+
+            actionButtons += `
+                <button class="btn btn-danger" onclick="cancelTask('${item.task_id}')" title="取消">
+                    <i class="bi bi-x-circle"></i>
+                </button>
+            `;
+
+            html += `
+                <tr data-task-id="${item.task_id}">
+                    <td>
+                        <div class="song-info">
+                            <i class="bi bi-music-note text-primary"></i>
+                            ${item.song_name}
+                        </div>
+                    </td>
+                    <td>${item.artist_name}</td>
+                    <td>
+                        <span class="badge ${statusClass}">${statusText}</span>
+                    </td>
+                    <td>
+                        <div class="progress mb-1" style="height: 20px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated ${statusClass}"
+                                 role="progressbar"
+                                 style="width: ${item.progress}%"
+                                 aria-valuenow="${item.progress}"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100">
+                                    ${progress}%
+                            </div>
+                        </div>
+                        <small class="text-muted">${downloadedSize} / ${fileSize}</small>
+                    </td>
+                    <td>${speed}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            ${actionButtons}
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        $('#queueTable').html(html);
+    }
+
+    function pauseTask(taskId) {
+        $.ajax({
+            url: `/api/queue/${taskId}/pause`,
+            method: 'POST',
+            success: function(response) {
+                if (response.success) {
+                    showToast('success', '成功', '任务已暂停');
+                    refreshQueue();
+                } else {
+                    showToast('error', '错误', response.error);
+                }
+            },
+            error: function(xhr, status, error) {
+                showToast('error', '错误', '暂停任务失败: ' + error);
+            }
+        });
+    }
+
+    function resumeTask(taskId) {
+        $.ajax({
+            url: `/api/queue/${taskId}/resume`,
+            method: 'POST',
+            success: function(response) {
+                if (response.success) {
+                    showToast('success', '成功', '任务已恢复');
+                    refreshQueue();
+                } else {
+                    showToast('error', '错误', response.error);
+                }
+            },
+            error: function(xhr, status, error) {
+                showToast('error', '错误', '恢复任务失败: ' + error);
+            }
+        });
+    }
+
+    function cancelTask(taskId) {
+        if (!confirm('确定要取消这个下载任务吗？')) {
+            return;
+        }
+
+        $.ajax({
+            url: `/api/queue/${taskId}/cancel`,
+            method: 'POST',
+            success: function(response) {
+                if (response.success) {
+                    showToast('success', '成功', '任务已取消');
+                    refreshQueue();
+                } else {
+                    showToast('error', '错误', response.error);
+                }
+            },
+            error: function(xhr, status, error) {
+                showToast('error', '错误', '取消任务失败: ' + error);
+            }
+        });
+    }
+
+    function clearCompleted() {
+        if (!confirm('确定要清除所有已完成的任务吗？')) {
+            return;
+        }
+
+        $.ajax({
+            url: '/api/queue/clear',
+            method: 'POST',
+            success: function(response) {
+                if (response.success) {
+                    showToast('success', '成功', response.message);
+                    refreshQueue();
+                } else {
+                    showToast('error', '错误', response.error);
+                }
+            },
+            error: function(xhr, status, error) {
+                showToast('error', '错误', '清除任务失败: ' + error);
+            }
+        });
+    }
+
+    function getStatusText(status) {
+        const statusMap = {
+            'pending': '等待中',
+            'downloading': '下载中',
+            'uploading': '上传中',
+            'completed': '已完成',
+            'failed': '失败',
+            'cancelled': '已取消',
+            'paused': '已暂停'
+        };
+        return statusMap[status] || status;
+    }
+
+    function getStatusClass(status) {
+        const classMap = {
+            'pending': 'bg-secondary',
+            'downloading': 'bg-primary',
+            'uploading': 'bg-info',
+            'completed': 'bg-success',
+            'failed': 'bg-danger',
+            'cancelled': 'bg-warning',
+            'paused': 'bg-warning'
+        };
+        return classMap[status] || 'bg-secondary';
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 B';
+        const k = 1024;
+        const sizes = ['B', 'KB', 'MB', 'GB', 'TB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i];
+    }
+</script>
+{% endblock %}
